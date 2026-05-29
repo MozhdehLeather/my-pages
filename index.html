@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <title>VPS Dome • Domain Manager</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f0f4fa 0%, #e9eef5 100%);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+      padding: 20px 18px 40px 18px;
+      color: #0a1e2f;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+    .app-wrapper {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    /* header with flair */
+    .brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo-sphere {
+      background: #0f2b3f;
+      width: 52px;
+      height: 52px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.6rem;
+      box-shadow: 0 12px 18px -8px rgba(0, 0, 0, 0.12);
+      transition: transform 0.2s ease;
+    }
+    .brand-group h1 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #102b3f, #1d5a7c);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .badge-micro {
+      background: rgba(255,255,245,0.7);
+      backdrop-filter: blur(8px);
+      padding: 6px 16px;
+      border-radius: 60px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #1e5a7a;
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+
+    /* search card — elevated */
+    .search-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-radius: 60px;
+      margin-bottom: 28px;
+      border: 1px solid rgba(255,255,245,0.8);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.02), 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+    .search-inner {
+      position: relative;
+      width: 100%;
+    }
+    .search-inner i {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #7d9bc0;
+      font-size: 1rem;
+      pointer-events: none;
+    }
+    #searchInput {
+      width: 100%;
+      padding: 16px 22px 16px 52px;
+      border-radius: 60px;
+      border: none;
+      background: transparent;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      outline: none;
+      color: #122b3f;
+    }
+    #searchInput::placeholder {
+      color: #94adca;
+      font-weight: 400;
+    }
+
+    /* stats — glass morphism */
+    .stats-flex {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(8px);
+      padding: 8px 20px;
+      border-radius: 60px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(255,255,250,0.7);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+      color: #1f4968;
+    }
+    .stat-chip i {
+      font-size: 0.85rem;
+      color: #2f7ea3;
+    }
+
+    /* cards grid - smooth column */
+    .cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* domain card: soft premium look */
+    .domain-card {
+      background: #ffffff;
+      border-radius: 32px;
+      transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+      overflow: hidden;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.02), 0 1px 3px rgba(0, 0, 0, 0.03);
+      border: 1px solid #eef2fa;
+    }
+    .domain-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 28px -12px rgba(0, 0, 0, 0.1);
+      border-color: #dce5f0;
+    }
+
+    .card-head {
+      padding: 20px 22px 12px 22px;
+      border-bottom: 1px solid #f0f6fe;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #102b3f;
+    }
+    .card-title i {
+      font-size: 1.3rem;
+      color: #3d7ea3;
+      width: 28px;
+    }
+    .domain-count {
+      background: #eef3fc;
+      border-radius: 40px;
+      padding: 6px 14px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #1a668a;
+      letter-spacing: -0.2px;
+    }
+
+    /* subdomain list with improved spacing */
+    .sub-list {
+      list-style: none;
+      padding: 8px 8px 18px 16px;
+    }
+    .sub-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px 12px 10px;
+      border-bottom: 1px solid #f5fafe;
+      transition: all 0.2s;
+      border-radius: 20px;
+    }
+    .sub-item:hover {
+      background: #fbfdff;
+      transform: translateX(2px);
+    }
+    .domain-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      overflow: hidden;
+    }
+    .domain-link i {
+      color: #7c9bc0;
+      font-size: 0.85rem;
+      width: 24px;
+      flex-shrink: 0;
+    }
+    .domain-url {
+      font-family: 'SF Mono', 'Menlo', 'Cascadia Code', monospace;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #1d5173;
+      word-break: break-all;
+      line-height: 1.4;
+      letter-spacing: -0.2px;
+    }
+
+    /* modern open button — fluent */
+    .open-btn {
+      background: #f7fafd;
+      border: none;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #3a7da5;
+      transition: all 0.2s ease;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+      border: 1px solid #eaf0f6;
+    }
+    .open-btn:active {
+      background: #e5eff8;
+      transform: scale(0.92);
+      color: #1b5a7c;
+    }
+
+    /* empty state with soft blur */
+    .empty-state {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+      border-radius: 44px;
+      text-align: center;
+      padding: 56px 24px;
+      border: 1px solid rgba(255,255,245,0.8);
+      color: #5f81a2;
+    }
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      opacity: 0.7;
+      color: #6f95b9;
+    }
+
+    /* floating micro-interaction */
+    @keyframes gentleFade {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .domain-card {
+      animation: gentleFade 0.3s ease forwards;
+    }
+
+    /* mobile refinements */
+    @media (max-width: 550px) {
+      body {
+        padding: 16px 14px 32px 14px;
+      }
+      .brand-group h1 {
+        font-size: 1.4rem;
+      }
+      .logo-sphere {
+        width: 46px;
+        height: 46px;
+        font-size: 1.3rem;
+        border-radius: 20px;
+      }
+      .card-head {
+        padding: 16px 18px 10px 18px;
+      }
+      .sub-item {
+        padding: 10px 8px;
+      }
+      .open-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 22px;
+      }
+      .domain-url {
+        font-size: 0.8rem;
+      }
+      .stat-chip {
+        padding: 6px 16px;
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+  <!-- premium minimal header -->
+  <div class="brand-header">
+    <div class="brand-group">
+      <div class="logo-sphere">
+        <i class="fas fa-cloud-arrow-up"></i>
+      </div>
+      <h1>VPS Dome</h1>
+    </div>
+    <div class="badge-micro">
+      <i class="fas fa-shield-alt"></i> secure
+    </div>
+  </div>
+
+  <!-- search with glassmorphism -->
+  <div class="search-card">
+    <div class="search-inner">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Search domain or subdomain..." autocomplete="off">
+    </div>
+  </div>
+
+  <!-- stats with modern icons -->
+  <div class="stats-flex">
+    <div class="stat-chip"><i class="fas fa-cubes"></i> <span id="totalDomains">0</span> domains</div>
+    <div class="stat-chip"><i class="fas fa-code-fork"></i> <span id="totalSubs">0</span> records</div>
+    <div class="stat-chip"><i class="fas fa-check-circle"></i> <span id="visibleCount">0</span> active</div>
+  </div>
+
+  <!-- dynamic card grid -->
+  <div class="cards-grid" id="cardsGrid"></div>
+  <div style="height: 12px;"></div>
+</div>
+
+<script>
+  // --------------------------------------------------------------
+  // UPDATED DOMAIN DATA: "wrapfreekzz / beehive" entry fully removed
+  // --------------------------------------------------------------
+  const domainsInventory = [
+    {
+      title: "pricelesscapture.com",
+      icon: "fas fa-camera",
+      subdomains: [
+        "pricelesscapture.com",
+        "www.pricelesscapture.com",
+        "gallery.pricelesscapture.com",
+        "ourgallery.pricelesscapture.com",
+        "photoeditor.pricelesscapture.com",
+        "sender.pricelesscapture.com",
+        "rameshnambiyath.pricelesscapture.com"
+      ]
+    },
+    {
+      title: "mozhdehleather.com",
+      icon: "fas fa-tanakh",
+      subdomains: [
+        "mozhdehleather.com",
+        "www.mozhdehleather.com",
+        "admin.mozhdehleather.com",
+        "api.mozhdehleather.com"
+      ]
+    },
+    {
+      title: "blackhorsecarservicetx.com",
+      icon: "fas fa-truck",
+      subdomains: [
+        "blackhorsecarservicetx.com",
+        "www.blackhorsecarservicetx.com",
+        "service.blackhorsecarservicetx.com",
+        "billing.blackhorsecarservicetx.com"
+      ]
+    },
+    {
+      title: "nambiyath system",
+      icon: "fas fa-network-wired",
+      subdomains: [
+        "book.nambiyath.com"
+      ]
+    },
+    // ***** ENTIRE "wrapfreekzz / beehive" ENTRY HAS BEEN REMOVED *****
+    {
+      title: "mozhdeh wiki system",
+      icon: "fas fa-wikipedia-w",
+      subdomains: [
+        "wiki.mozhdeh.in",
+        "wikl.mozhdeh.in"
+      ]
+    },
+    {
+      title: "sherisaloon",
+      icon: "fas fa-scissors",
+      subdomains: [
+        "sherisaloon.com",
+        "www.sherisaloon.com"
+      ]
+    },
+    {
+      title: "rameshnambiyath",
+      icon: "fas fa-user-circle",
+      subdomains: [
+        "rameshnambiyath.com",
+        "www.rameshnambiyath.com",
+        "rameshnambiyath.pricelesscapture.com"
+      ]
+    },
+    {
+      title: "varshaswayamvaram.in",
+      icon: "fas fa-heart",
+      subdomains: [
+        "varshaswayamvaram.in",
+        "www.varshaswayamvaram.in"
+      ]
+    },
+    {
+      title: "zanzendegiazadi system",
+      icon: "fas fa-feather-alt",
+      subdomains: [
+        "zanzendegiazadi.net",
+        "www.zanzendegiazadi.net",
+        "savak.zanzendegiazadi.net"
+      ]
+    }
+  ];
+
+  function getTotalSubdomainCount() {
+    return domainsInventory.reduce((acc, curr) => acc + curr.subdomains.length, 0);
+  }
+
+  function openSubdomain(url) {
+    let finalUrl = url.trim();
+    if (!finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
+      finalUrl = 'https://' + finalUrl;
+    }
+    window.open(finalUrl, '_blank', 'noopener,noreferrer');
+  }
+
+  function renderDashboard(filter = "") {
+    const grid = document.getElementById("cardsGrid");
+    if (!grid) return;
+
+    const lowerFilter = filter.toLowerCase().trim();
+    let visibleCardsCounter = 0;
+    const renderedCards = [];
+
+    for (let domain of domainsInventory) {
+      const mainTitleMatch = domain.title.toLowerCase().includes(lowerFilter);
+      let matchedSubs = [];
+      if (lowerFilter === "") {
+        matchedSubs = [...domain.subdomains];
+      } else {
+        matchedSubs = domain.subdomains.filter(sub => sub.toLowerCase().includes(lowerFilter));
+      }
+
+      const isVisible = mainTitleMatch || matchedSubs.length > 0;
+      if (!isVisible) continue;
+      visibleCardsCounter++;
+
+      let finalSubsList = [];
+      if (lowerFilter === "") {
+        finalSubsList = [...domain.subdomains];
+      } else {
+        if (mainTitleMatch) {
+          finalSubsList = [...domain.subdomains];
+        } else {
+          finalSubsList = matchedSubs;
+        }
+      }
+
+      if (finalSubsList.length === 0) continue;
+
+      renderedCards.push({
+        domainData: domain,
+        subsToRender: finalSubsList,
+      });
+    }
+
+    // Update stats with accurate totals (beehive removed)
+    document.getElementById("totalDomains").innerText = domainsInventory.length;
+    document.getElementById("totalSubs").innerText = getTotalSubdomainCount();
+    document.getElementById("visibleCount").innerText = visibleCardsCounter;
+
+    if (renderedCards.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-compass"></i>
+          <div style="font-weight: 600; margin-top: 12px;">No matching records</div>
+          <div style="font-size: 0.8rem; margin-top: 8px;">Try a different domain or subdomain</div>
+        </div>
+      `;
+      return;
+    }
+
+    let cardsHTML = "";
+    for (let item of renderedCards) {
+      const domain = item.domainData;
+      const subList = item.subsToRender;
+      const iconClass = domain.icon || "fas fa-globe";
+      const subCount = subList.length;
+
+      let listItems = "";
+      for (let sub of subList) {
+        const safeSub = escapeHtml(sub);
+        listItems += `
+          <li class="sub-item">
+            <div class="domain-link">
+              <i class="fas fa-globe"></i>
+              <span class="domain-url">${safeSub}</span>
+            </div>
+            <button class="open-btn" data-url="${escapeAttr(sub)}" title="Open in new tab" aria-label="Open subdomain">
+              <i class="fas fa-arrow-up-right-from-square"></i>
+            </button>
+          </li>
+        `;
+      }
+
+      cardsHTML += `
+        <div class="domain-card">
+          <div class="card-head">
+            <div class="card-title">
+              <i class="${iconClass}"></i>
+              <span>${escapeHtml(domain.title)}</span>
+            </div>
+            <div class="domain-count">
+              <i class="fas fa-layer-group"></i> ${subCount}
+            </div>
+          </div>
+          <ul class="sub-list">
+            ${listItems}
+          </ul>
+        </div>
+      `;
+    }
+
+    grid.innerHTML = cardsHTML;
+
+    // Attach event listeners to each open button
+    const allButtons = document.querySelectorAll('.open-btn');
+    allButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rawUrl = btn.getAttribute('data-url');
+        if (rawUrl) openSubdomain(rawUrl);
+      });
+    });
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  function escapeAttr(str) {
+    if (!str) return "";
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // Debounce for smoother search
+  let debounceTimer;
+  const searchField = document.getElementById("searchInput");
+
+  function onSearch() {
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      const query = searchField ? searchField.value : "";
+      renderDashboard(query);
+    }, 160);
+  }
+
+  if (searchField) {
+    searchField.addEventListener("input", onSearch);
+    searchField.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        if (debounceTimer) clearTimeout(debounceTimer);
+        renderDashboard(searchField.value);
+      }
+    });
+  }
+
+  // initial render (beehive entry no longer appears)
+  renderDashboard("");
+</script>
+</body>
+</html>
